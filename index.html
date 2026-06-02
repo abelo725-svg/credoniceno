@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>El Credo Largo - Reto de Valientes</title>
+    <style>
+        :root {
+            --fondo: #fffbeb; /* Crema real muy suave */
+            --texto: #78350f; /* Marrón majestuoso */
+            --verde: #4ade80;
+            --rojo: #f87171;
+            --oro-brillante: #fbbf24;
+            --oro-oscuro: #d97706;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--fondo);
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            position: fixed;
+        }
+
+        .game-wrapper {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header-title {
+            text-align: center;
+            padding: 15px 10px 5px 10px;
+            font-size: 1.4rem;
+            color: var(--texto);
+            text-shadow: 1px 1px 0px white;
+            flex-shrink: 0;
+        }
+
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .pergamino {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 35px;
+            border: 6px solid #fef3c7; /* Borde dorado pastel */
+            box-shadow: 0 8px 0 #fde68a;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        #text-to-read {
+            font-size: clamp(1.15rem, 4.5vw, 1.45rem); /* Letra optimizada para la densidad del texto */
+            line-height: 1.7;
+            white-space: pre-wrap;
+            text-align: center;
+            font-weight: bold;
+            color: #78350f;
+        }
+
+        .fixed-hud {
+            background: white;
+            padding: 20px;
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            box-shadow: 0 -8px 20px rgba(120, 53, 15, 0.1);
+            border: 4px solid #fde68a;
+            border-bottom: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            border: 3px solid #fde68a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #bar-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--oro-brillante);
+            transition: width 0.3s ease;
+        }
+
+        .btn-group button {
+            width: 100%;
+            padding: 16px;
+            border-radius: 20px;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            color: white;
+            transition: transform 0.1s;
+        }
+
+        #btn-start { background: var(--verde); box-shadow: 0 5px 0 #16a34a; }
+        #btn-stop { background: var(--rojo); box-shadow: 0 5px 0 #dc2626; display: none; }
+        #btn-reload { background: var(--oro-oscuro); box-shadow: 0 5px 0 #92400e; display: none; }
+
+        button:active { transform: translateY(3px); box-shadow: none; }
+
+        #status { text-align: center; font-weight: bold; font-size: 1rem; color: var(--texto); }
+
+        .confetti { position: absolute; font-size: 30px; animation: fall 3s linear forwards; pointer-events: none; z-index: 100; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <h1 class="header-title">🏆 El Gran Credo (Nivel Valientes)</h1>
+
+        <div class="scroll-area">
+            <div class="pergamino">
+                <p id="text-to-read">Creo en un solo Dios, Padre todopoderoso,
+Creador del cielo y de la tierra, de todo lo visible y lo invisible. 
+Creo en un solo Señor, Jesucristo, Hijo único de Dios, nacido del Padre antes de todos los siglos: Dios de Dios, Luz de Luz, Dios verdadero de Dios verdadero,
+engendrado, no creado, de la misma naturaleza del Padre, por quien todo fue hecho; que por nosotros, los hombres,
+y por nuestra salvación bajó del cielo,
+y por obra del Espíritu Santo
+se encarnó de María, la Virgen, y se hizo hombre; y por nuestra causa fue crucificado
+en tiempos de Poncio Pilato; padeció y fue sepultado, y resucitó al tercer día, según las Escrituras, y subió al cielo, y está sentado a la derecha del Padre; y de nuevo viene con gloria
+para juzgar a vivos y muertos, y su reino no tendrá fin.
+Creo en el Espíritu Santo, Señor y dador de vida, que procede del Padre y del Hijo, que con el Padre y el Hijo recibe una misma adoración y gloria, y que habló por los profetas.
+Creo en la Iglesia, que es una, santa, católica y apostólica. Confieso que hay un solo bautismo para el perdón de los pecados.
+Espero la resurrección de los muertos y la vida del mundo futuro.
+Amén.</p>
+            </div>
+        </div>
+
+        <div class="fixed-hud">
+            <p id="status">⚡ ¡Solo para valientes! ¿Estás listo?</p>
+            
+            <div class="progress-bar">
+                <div id="bar-fill"></div>
+            </div>
+
+            <div class="btn-group">
+                <button id="btn-start">🚀 ¡Aceptar el Reto!</button>
+                <button id="btn-stop">🏁 ¡Lo logré!</button>
+                <button id="btn-reload">🔄 Reintentar</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const btnStart = document.getElementById('btn-start');
+    const btnStop = document.getElementById('btn-stop');
+    const btnReload = document.getElementById('btn-reload');
+    const fill = document.getElementById('bar-fill');
+    const status = document.getElementById('status');
+    
+    const targetText = document.getElementById('text-to-read').innerText
+        .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.,;]/g, "");
+
+    let audioCtx;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    function playSound(freq, duration, type = 'sine') {
+        try {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'es-ES';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        btnStart.onclick = () => {
+            playSound(523.25, 0.15);
+            recognition.start();
+            btnStart.style.display = "none";
+            btnStop.style.display = "block";
+            status.innerText = "🎤 ¡Te escucho, valiente! Respira y lee con calma...";
+        };
+
+        btnStop.onclick = () => {
+            recognition.stop();
+            btnStop.style.display = "none";
+            btnReload.style.display = "block";
+            const score = parseInt(fill.style.width) || 0;
+            
+            if (score >= 70) { /* Tolerancia del 70% debido a la enorme cantidad de palabras */
+                status.innerText = "🏆 ¡INCREÍBLE! ¡Has superado el nivel legendario! ✨";
+                setTimeout(() => playSound(523.25, 0.15), 0);
+                setTimeout(() => playSound(659.25, 0.15), 80);
+                setTimeout(() => playSound(783.99, 0.15), 160);
+                setTimeout(() => playSound(1046.50, 0.4), 240); // Acorde triunfal expandido
+                lanzarConfeti();
+            } else {
+                status.innerText = "¡Qué gran esfuerzo! Estuviste muy cerca 😊";
+                playSound(200, 0.6, 'triangle');
+            }
+        };
+
+        btnReload.onclick = () => {
+            playSound(400, 0.1);
+            setTimeout(() => location.reload(), 150);
+        };
+
+        let lastScore = 0;
+        recognition.onresult = (event) => {
+            let transcript = "";
+            for (let i = 0; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript + " ";
+            }
+            let matches = 0;
+            const words = targetText.split(/\s+/).filter(w => w.length > 1);
+            const cleanSpoken = transcript.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.,;]/g, "");
+            
+            words.forEach(word => { if (cleanSpoken.includes(word)) matches++; });
+            let score = Math.min(100, Math.round((matches / words.length) * 100));
+            
+            if (score > lastScore) {
+                playSound(932.33, 0.03); // Campanita rápida de progreso constante
+                lastScore = score;
+            }
+            
+            fill.style.width = score + "%";
+            if(score > 70) fill.style.background = "#4ade80";
+        };
+    }
+
+    function lanzarConfeti() {
+        const iconos = ['🏆', '✨', '👑', '⭐', '🎈', '🕊️'];
+        for (let i = 0; i < 35; i++) { /* Más confeti para celebrar esta hazaña */
+            const c = document.createElement('div');
+            c.className = 'confetti';
+            c.innerText = iconos[Math.floor(Math.random()*iconos.length)];
+            c.style.left = Math.random() * 95 + '%';
+            c.style.top = '-40px';
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 3000);
+        }
+    }
+</script>
+</body>
+</html>
